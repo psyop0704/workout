@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v17.3</title>
+<title>주간 운동 루틴 v17.4</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -647,7 +647,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.3</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.4</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -3243,7 +3243,17 @@ day.querySelectorAll('.session.lunch .ex').forEach(function(row){var o=row.datas
 if(!c||!c.nm||c.nm===on)return;row.classList.add('repd');
 var sub=row.querySelector('.ex-sub');var lab=document.createElement('div');lab.className='reptag-l';
 lab.innerHTML='<span class="reptag">오늘 대체</span><span>원래: '+esc(on)+'</span>';
-if(sub){sub.style.display='none';sub.parentNode.insertBefore(lab,sub)}else row.appendChild(lab)})}
+if(sub){sub.style.display='none';sub.parentNode.insertBefore(lab,sub)}else row.appendChild(lab)});
+/* v17.4 요일 루틴을 통째로 바꾼 날: 모든 종목 파란색 + 원래 요일 표시 */
+var nd=(typeof dm!=='undefined'&&typeof wDow==='function')?dm[wDow(ds)]:null;
+if(nd&&nd!==id){
+var wn=['일','월','화','수','목','금','토'][wDow(ds)];
+var ob=document.querySelector('.daychips button[data-d="'+nd+'"]'),oname=ob&&ob._dd?ob._dd:'';
+oname=oname?oname.charAt(0)+oname.slice(1).toLowerCase():'';
+day.querySelectorAll('.session.lunch .ex').forEach(function(row){if(row.classList.contains('repd'))return;
+row.classList.add('repd');var sub=row.querySelector('.ex-sub');var lab=document.createElement('div');lab.className='reptag-l';
+lab.innerHTML='<span class="reptag">요일 변경</span><span>원래 '+wn+'요일'+(oname?' '+esc(oname):'')+' 루틴 대신</span>';
+if(sub)sub.parentNode.insertBefore(lab,sub);else row.appendChild(lab)})}}
 
 /* ===== v9 운동 기록 ===== */
 var KG2LB=2.20462;
