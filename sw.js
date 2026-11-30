@@ -1,5 +1,5 @@
 importScripts('./precache-manifest.js');
-var CACHE_NAME = 'workout-v17_5-20261130';
+var CACHE_NAME = 'workout-v17_6-20261130';
 self.addEventListener('install', function(event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function(cache) {
     return cache.addAll(self.WORKOUT_PRECACHE);
