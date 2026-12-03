@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v17.6</title>
+<title>주간 운동 루틴 v17.7</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -643,11 +643,29 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 .reptag-l{padding-left:22px;margin-top:3px;font-size:11.5px;color:var(--tx3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .reptag{font-size:10px;font-weight:800;color:var(--blu);background:rgba(90,178,245,.12);border:1px solid rgba(90,178,245,.3);padding:1px 6px;border-radius:5px}
 
+
+/* v17.7 기록 시트에서 종목 변경 */
+.sh-head{gap:8px}
+.sh-edit{margin-left:auto;flex-shrink:0;height:36px;padding:0 12px;border-radius:11px;border:1px solid var(--ln);background:var(--bg3,#1E1E24);color:var(--tx2);font-size:12.5px;font-weight:800;white-space:nowrap}
+.xc-ov{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.xc-p{width:100%;max-width:560px;background:#16161A;border:1px solid var(--ln);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto}
+.xc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.xc-h b{font-size:17px}
+.xc-sub{font-size:12px;color:var(--tx3);margin-bottom:14px}
+.xc-sec{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--tx3);margin:16px 0 8px}
+.xc-row{display:flex;gap:8px}
+.xc-row input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--ln);background:#0E0E11;color:var(--tx);font-size:16px;padding:0 12px}
+.xc-btn{height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--ac);color:#101602;font-weight:900;font-size:14px;white-space:nowrap}
+.xc-list{display:flex;flex-direction:column;gap:6px}
+.xc-list button{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:#1C1C21;color:var(--tx);font-size:14px;font-weight:700;line-height:1.35}
+.xc-list button small{display:block;font-size:11.5px;color:var(--tx3);font-weight:600;margin-top:2px}
+.xc-list button.blu{border-color:rgba(90,178,245,.4);background:rgba(90,178,245,.08)}
+.xc-note{font-size:11.5px;color:var(--tx3);margin-top:12px;line-height:1.5}
 </style>
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.6</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.7</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -1321,7 +1339,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 <!-- 기록 입력 시트 -->
 <div class="sheet-ov" id="shov" onclick="if(event.target===this)closeSheet()"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="세트 기록">
-<div class="sh-head"><div><b id="sh-name"></b><div class="mutetxt" style="margin-top:2px" id="sh-date"></div></div><button type="button" class="sh-x" onclick="closeSheet()" aria-label="닫기">&times;</button></div>
+<div class="sh-head"><div><b id="sh-name"></b><div class="mutetxt" style="margin-top:2px" id="sh-date"></div></div><button type="button" class="sh-edit" onclick="xcOpen()">✏️ 종목 변경</button><button type="button" class="sh-x" onclick="closeSheet()" aria-label="닫기">&times;</button></div>
 <div class="useg" id="useg"><button type="button" data-u="kg" onclick="setUnit('kg')">kg</button><button type="button" data-u="lbs" onclick="setUnit('lbs')">lbs</button></div>
 <div class="setchips" id="setchips"></div>
 <div class="wheels">
@@ -3521,6 +3539,66 @@ refreshLog();
 
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}
+
+/* ===== v17.7 기록 시트에서 종목 변경 (이름 바꾸기 · 루틴 종목 대신 · 원래대로) ===== */
+function xcEsc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function xcCKey(nm){return 'c_'+nm.replace(/\s+/g,'_')}
+function xcCtx(){
+if(typeof SH==='undefined'||!SH||!SH.k)return null;
+var k=SH.k,ds=SH.ds,base=k.split('~')[0];
+var id=(typeof wRt==='function')?wRt(ds):null,day=id&&document.getElementById(id);
+var e=LOG.days[ds]||{},rep=e.rep||{},row=null,rows=[];
+if(day)day.querySelectorAll('.session.lunch .ex').forEach(function(r){rows.push(r);
+var rk=exKey(r);if(rk===k||rk===base||(r.dataset.orig===base&&!rep[base]))row=row||r});
+var name=(EXMETA[k]&&EXMETA[k].name)||((e.ex&&e.ex[k]&&e.ex[k].name))||k;
+return {k:k,ds:ds,e:e,rep:rep,row:row,rows:rows,name:name,sub:!!(row&&rep[row.dataset.orig])}}
+function xcMove(ds,from,to,nm){
+var e=dayEntry(ds,true);e.ex=e.ex||{};if(from===to)return;
+var ent=e.ex[from];if(!ent)return;delete e.ex[from];
+if(e.ex[to]&&e.ex[to].s){e.ex[to].s=e.ex[to].s.concat(ent.s||[])}
+else{e.ex[to]=ent;delete ent.p;if(to.indexOf('c_')===0)ent.name=nm;else delete ent.name}}
+function xcDone(ds,newK,nm){
+if(nm&&typeof EXMETA!=='undefined')EXMETA[newK]=EXMETA[newK]||{n:3,lo:8,name:nm};
+xcClose();if(typeof closeSheet==='function')closeSheet();
+var id=(typeof wRt==='function')?wRt(ds):null,day=id&&document.getElementById(id);
+if(day)day.querySelectorAll('.session.lunch .ex').forEach(function(r){r._cfgKey=null});
+if(typeof persist==='function')persist();
+if(typeof wRepSync==='function')wRepSync();if(typeof refreshLog==='function')refreshLog();
+setTimeout(function(){openSheet(newK,ds)},250)}
+function xcOpen(){
+var c=xcCtx();if(!c)return;window._xc=c;
+var cnt=(c.e.ex&&c.e.ex[c.k]&&c.e.ex[c.k].s)?c.e.ex[c.k].s.length:0;
+var h='<div class="xc-p"><div class="xc-h"><b>종목 변경</b><button type="button" class="sh-x" onclick="xcClose()">&times;</button></div>';
+h+='<div class="xc-sub">'+xcEsc(c.name)+' · '+(c.ds===tds()?'오늘':c.ds)+' '+cnt+'세트 기록 — 기록은 그대로 옮겨집니다</div>';
+h+='<div class="xc-sec">이름 바꾸기</div><div class="xc-row"><input id="xc-nm" value="'+xcEsc(c.name)+'" enterkeyhint="done"><button type="button" class="xc-btn" onclick="xcRename()">변경</button></div>';
+if(!c.row){var cands=c.rows.filter(function(r){var o=r.dataset.orig;if(!o||c.rep[o])return false;
+var lk=exKey(r);var en=c.e.ex||{};return !Object.keys(en).some(function(x){return (x===lk||x.split('~')[0]===o)&&en[x].s&&en[x].s.length})});
+if(cands.length){h+='<div class="xc-sec">루틴 종목 대신 한 것으로 표시</div><div class="xc-list">';
+cands.forEach(function(r){h+='<button type="button" class="blu" onclick="xcAsSub(\''+r.dataset.orig+'\')">'+xcEsc(r.dataset.oname||'')+' 대신<small>그 날만 대체 · 매주 루틴은 그대로</small></button>'});h+='</div>'}}
+if(c.sub){var o=c.row.dataset.orig;h+='<div class="xc-sec">되돌리기</div><div class="xc-list"><button type="button" onclick="xcRevert()">원래 종목('+xcEsc(c.row.dataset.oname||'')+')으로 되돌리기<small>대체를 취소하고 기록을 원래 종목으로 옮김</small></button></div>'}
+h+='<div class="xc-note">매주 루틴 자체를 바꾸려면 운동 화면의 <b>편집</b>을 이용하세요.</div></div>';
+var ov=document.getElementById('xc-ov');if(!ov){ov=document.createElement('div');ov.id='xc-ov';ov.className='xc-ov';ov.addEventListener('click',function(ev){if(ev.target===ov)xcClose()});document.body.appendChild(ov)}
+ov.innerHTML=h;ov.style.display='flex'}
+function xcClose(){var ov=document.getElementById('xc-ov');if(ov)ov.style.display='none'}
+function xcRename(){
+var c=window._xc;if(!c)return;var nm=(document.getElementById('xc-nm').value||'').trim().replace(/['"\\<>]/g,'');
+if(!nm||nm===c.name){xcClose();return}
+var e=dayEntry(c.ds,true);e.rep=e.rep||{};
+if(c.row){var o=c.row.dataset.orig;
+if(nm===(c.row.dataset.oname||'')){delete e.rep[o];xcMove(c.ds,c.k,o,nm);xcDone(c.ds,o);return}
+var prev=e.rep[o]||{n:+(c.row.dataset.on||3),rp:c.row.dataset.orp||'8~12'};
+e.rep[o]={nm:nm,n:prev.n||3,rp:prev.rp||'8~12'};var nk=xcCKey(nm);xcMove(c.ds,c.k,nk,nm);xcDone(c.ds,nk,nm);return}
+var kk=(typeof knownKeyByName==='function')?knownKeyByName(nm):null;var nk2=kk||xcCKey(nm);
+if(e.rep&&!Object.keys(e.rep).length)delete e.rep;xcMove(c.ds,c.k,nk2,nm);xcDone(c.ds,nk2,kk?null:nm)}
+function xcAsSub(o){
+var c=window._xc;if(!c)return;var r=c.rows.filter(function(x){return x.dataset.orig===o})[0];if(!r)return;
+var e=dayEntry(c.ds,true);e.rep=e.rep||{};
+e.rep[o]={nm:c.name,n:+(r.dataset.on||3),rp:r.dataset.orp||'8~12'};
+var nk=xcCKey(c.name);xcMove(c.ds,c.k,nk,c.name);xcDone(c.ds,nk,c.name)}
+function xcRevert(){
+var c=window._xc;if(!c||!c.row)return;var o=c.row.dataset.orig;
+var e=dayEntry(c.ds,true);if(e.rep){delete e.rep[o];if(!Object.keys(e.rep).length)delete e.rep}
+xcMove(c.ds,c.k,o,'');xcDone(c.ds,o)}
 </script>
 </body>
 </html>
