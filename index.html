@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v17.7</title>
+<title>주간 운동 루틴 v17.8</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -665,7 +665,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.7</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.8</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -2043,19 +2043,26 @@ day.querySelectorAll('.session.lunch .ex').forEach(function(e2){
 var k=e2.dataset.orig||exKey(e2);if(!k)return;o.push(k);
 if(e2.classList.contains('exoff'))x.push(k)});
 var prev=LOG.plan[day.id]||{};
-LOG.plan[day.id]={o:o,x:x,e:prev.e};
+LOG.plan[day.id]={e:prev.e};
+/* v17.8 순서·끄기는 그 날짜에만 저장 (매주 루틴은 그대로) */
+if(typeof wDayId==='function'&&day.id===wDayId()){var de=dayEntry(wDs(),true);
+var dflt=(DEFORD[day.id]||[]).join(',')===o.join(',')&&!x.length;
+if(dflt)delete de.ord;else de.ord={o:o,x:x}}
 if(typeof persist==='function')persist()}
 function applyPlanAll(){
-if(typeof LOG==='undefined'||!LOG||!LOG.plan)return;
+if(typeof LOG==='undefined'||!LOG)return;LOG.plan=LOG.plan||{};
+Object.keys(DEFORD).forEach(function(id){LOG.plan[id]=LOG.plan[id]||{}});
 Object.keys(LOG.plan).forEach(function(id){
 var day=document.getElementById(id);if(!day)return;
 var lunch=day.querySelector('.session.lunch');if(!lunch)return;
 var addb=lunch.querySelector('.addexbtn');
 var map={};lunch.querySelectorAll('.ex').forEach(function(e2){var k=e2.dataset.orig||exKey(e2);if(k)map[k]=e2});
 var pl=LOG.plan[id];
-(pl.o||[]).forEach(function(k){if(map[k]){if(addb)lunch.insertBefore(map[k],addb);else lunch.appendChild(map[k])}});
-(pl.x||[]).forEach(function(k){if(map[k]){map[k].classList.add('exoff');
-var rm=map[k].querySelector('.exctl .rm');if(rm){rm.textContent='\u21ba';rm.classList.add('rs')}}});
+var cur=(typeof wDayId==='function'&&id===wDayId()&&LOG.days[wDs()])?LOG.days[wDs()].ord:null;
+var od=(cur&&cur.o)||DEFORD[id]||[],ox=(cur&&cur.x)||[];
+od.forEach(function(k){if(map[k]){if(addb)lunch.insertBefore(map[k],addb);else lunch.appendChild(map[k])}});
+Object.keys(map).forEach(function(k){var off=ox.indexOf(k)>-1;map[k].classList.toggle('exoff',off);
+var rm=map[k].querySelector('.exctl .rm');if(rm){rm.textContent=off?'\u21ba':'\u2715';rm.classList.toggle('rs',off)}});
 if(pl.e)Object.keys(pl.e).forEach(function(k){if(map[k])applyEdit(map[k],pl.e[k])});
 renumberDay(day)})}
 function applyRepToday(){if(typeof wRepSync==='function')wRepSync()}
@@ -2881,8 +2888,8 @@ function wPick(ds){
 window._wTabDs=ds;window._wDs=ds;
 selectDay(wRt(ds));
 document.querySelectorAll('.daychips button').forEach(function(b){b.classList.toggle('on',b.dataset.d===dm[wDow(ds)])});
-wChipsUpd();wHeaderUpd();wRepSync();
-if(typeof updInline==='function')updInline();
+wChipsUpd();wHeaderUpd();if(typeof applyPlanAll==='function')applyPlanAll();wRepSync();
+if(typeof updInline==='function')updInline();if(typeof extraExUpd==='function'){try{extraExUpd(LOG.days[ds])}catch(err){}}
 if(typeof stUpd==='function')stUpd();if(typeof lastRecUpd==='function')lastRecUpd()}
 function wHostReturn(){
 var host=document.getElementById('logdayhost');if(!host)return;
@@ -3280,6 +3287,11 @@ var LOG={days:{},last:{}};
 try{var _ls=localStorage.getItem('wlog_v9');if(_ls){var _lo=JSON.parse(_ls);if(_lo&&_lo.days)LOG=_lo}}catch(e){}
 function persist(){try{localStorage.setItem('wlog_v9',JSON.stringify(LOG))}catch(e){}
 if(window._fsh)fsWrite();if(typeof scheduleSync==='function')scheduleSync();refreshLog()}
+var DEFORD={"day-mon": ["apull", "bench", "incdb", "fly", "cablelat", "ohext"], "day-tue": ["apull", "pullup", "csrow", "straightarm", "reardelt", "inccurl", "hammer"], "day-wed": ["apull", "squat", "legpress", "legext", "seatedcurl", "standcalf", "hangleg"], "day-thu": ["apull", "incmachine", "neutralpd", "machinerow", "dblat", "reardelt", "cablecurl", "pushdown"], "day-fri": ["apull", "rdl", "smithsplit", "seatedcurl", "hipthrust", "standcalf", "cablecrunch"], "day-sat": ["apull"], "day-sun": ["apull"]};
+(function(){try{if(typeof LOG==='undefined'||!LOG||LOG._ordMig||!LOG.plan)return;
+var t=tds(),id=dm[new Date().getDay()],pl=LOG.plan[id];
+if(pl&&pl.o&&pl.o.length&&(pl.o.join(',')!==(DEFORD[id]||[]).join(',')||(pl.x||[]).length)){var de=LOG.days[t]||(LOG.days[t]={ex:{}});if(!de.ord)de.ord={o:pl.o,x:pl.x||[]}}
+Object.keys(LOG.plan).forEach(function(k){delete LOG.plan[k].o;delete LOG.plan[k].x});LOG._ordMig=1}catch(err){}})();
 function dayEntry(ds,make){if(!LOG.days[ds]&&make)LOG.days[ds]={ex:{}};return LOG.days[ds]}
 
 /* --- 종목별 기록 버튼 주입 (점심 작업세트 종목) --- */
