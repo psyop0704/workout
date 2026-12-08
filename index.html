@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v18.1</title>
+<title>주간 운동 루틴 v18.2</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -672,7 +672,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.1</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.2</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -2069,7 +2069,10 @@ var pl=LOG.plan[id];
 var cur=(typeof wDayId==='function'&&id===wDayId()&&LOG.days[wDs()])?LOG.days[wDs()].ord:null;
 var od=(cur&&cur.o)||(typeof ordFromRec==='function'?ordFromRec(id,map):null)||DEFORD[id]||[],ox=(cur&&cur.x)||[];
 od.forEach(function(k){if(map[k]){if(addb)lunch.insertBefore(map[k],addb);else lunch.appendChild(map[k])}});
-Object.keys(map).forEach(function(k){var off=ox.indexOf(k)>-1;map[k].classList.toggle('exoff',off);
+var _de=(typeof wDayId==='function'&&id===wDayId())?LOG.days[wDs()]:null,_rk=(_de&&_de.ex)?Object.keys(_de.ex).filter(function(q){return _de.ex[q]&&_de.ex[q].s&&_de.ex[q].s.length}):[];
+Object.keys(map).forEach(function(k){var _rep=_de&&_de.rep&&_de.rep[k]&&_de.rep[k].nm?('c_'+_de.rep[k].nm.replace(/\s+/g,'_')):null;
+var _has=_rk.some(function(q){return q===k||q.indexOf(k+'~')===0||(_rep&&q===_rep)});
+var off=ox.indexOf(k)>-1&&!_has;map[k].classList.toggle('exoff',off);
 var rm=map[k].querySelector('.exctl .rm');if(rm){rm.textContent=off?'\u21ba':'\u2715';rm.classList.toggle('rs',off)}});
 if(pl.e)Object.keys(pl.e).forEach(function(k){if(map[k])applyEdit(map[k],pl.e[k])});
 renumberDay(day)})}
@@ -3056,6 +3059,7 @@ function lastRecUpd(){
 if(typeof LOG==='undefined'||!LOG)return;
 try{tgUpd()}catch(err){}
 try{repMarkUpd()}catch(err){}
+try{offRecFix()}catch(err){}
 var ref=(typeof wDs==='function')?wDs():tds();
 var keys=Object.keys(LOG.days).filter(function(d){return d<ref}).sort().reverse();
 var dows=['일','월','화','수','목','금','토'];
@@ -3669,6 +3673,16 @@ b.addEventListener('click',function(){if(it.k.indexOf('~')>0&&typeof varMeta==='
 if(typeof EXMETA!=='undefined')EXMETA[it.k]=EXMETA[it.k]||{n:3,lo:8,name:it.nm};box.classList.remove('on');pickKnown(it.k)});box.appendChild(b)});
 box.classList.add('on')}
 (function(){if(typeof openExPicker!=='function')return;var oo=openExPicker;openExPicker=function(){var r=oo.apply(this,arguments);var b=document.getElementById('exsugg');if(b){b.classList.remove('on');b.innerHTML=''}return r}})();
+
+/* v18.2 기록이 있는 종목은 꺼져 있어도 다시 보이게 */
+function offRecFix(){
+var id=(typeof wDayId==='function')?wDayId():null,day=id&&document.getElementById(id);if(!day)return;
+var e=LOG.days[wDs()];if(!e||!e.ex)return;var ch=false;
+day.querySelectorAll('.session.lunch .ex.exoff').forEach(function(row){var o=row.dataset.orig,lk=exKey(row);
+var has=Object.keys(e.ex).some(function(q){var en=e.ex[q];return en&&en.s&&en.s.length&&(q===o||q===lk||q.indexOf(o+'~')===0)});
+if(!has)return;row.classList.remove('exoff');var rm=row.querySelector('.exctl .rm');if(rm){rm.textContent='✕';rm.classList.remove('rs')}
+if(e.ord&&e.ord.x){var i=e.ord.x.indexOf(o);if(i>-1){e.ord.x.splice(i,1);ch=true}}});
+if(ch)renumberDay(day)}
 </script>
 </body>
 </html>
