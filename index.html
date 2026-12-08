@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v17.9</title>
+<title>주간 운동 루틴 v18.0</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -665,7 +665,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.9</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.0</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -2059,7 +2059,7 @@ var addb=lunch.querySelector('.addexbtn');
 var map={};lunch.querySelectorAll('.ex').forEach(function(e2){var k=e2.dataset.orig||exKey(e2);if(k)map[k]=e2});
 var pl=LOG.plan[id];
 var cur=(typeof wDayId==='function'&&id===wDayId()&&LOG.days[wDs()])?LOG.days[wDs()].ord:null;
-var od=(cur&&cur.o)||DEFORD[id]||[],ox=(cur&&cur.x)||[];
+var od=(cur&&cur.o)||(typeof ordFromRec==='function'?ordFromRec(id,map):null)||DEFORD[id]||[],ox=(cur&&cur.x)||[];
 od.forEach(function(k){if(map[k]){if(addb)lunch.insertBefore(map[k],addb);else lunch.appendChild(map[k])}});
 Object.keys(map).forEach(function(k){var off=ox.indexOf(k)>-1;map[k].classList.toggle('exoff',off);
 var rm=map[k].querySelector('.exctl .rm');if(rm){rm.textContent=off?'\u21ba':'\u2715';rm.classList.toggle('rs',off)}});
@@ -3611,6 +3611,22 @@ function xcRevert(){
 var c=window._xc;if(!c||!c.row)return;var o=c.row.dataset.orig;
 var e=dayEntry(c.ds,true);if(e.rep){delete e.rep[o];if(!Object.keys(e.rep).length)delete e.rep}
 xcMove(c.ds,c.k,o,'');xcDone(c.ds,o)}
+
+/* ===== v18.0 지난 날짜는 실제 기록한 순서대로 루틴 카드 표시 ===== */
+function ordFromRec(id,map){
+if(typeof wDayId!=='function'||id!==wDayId())return null;
+var ds=wDs();if(!ds||ds>=tds())return null;
+var e=LOG.days[ds];if(!e||!e.ex)return null;
+var def=DEFORD[id]||Object.keys(map),rep=e.rep||{},keys=Object.keys(e.ex);
+var done=[],rest=[];
+def.forEach(function(o){if(!map[o])return;
+var rk=rep[o]&&rep[o].nm?('c_'+rep[o].nm.replace(/\s+/g,'_')):null,best=null;
+keys.forEach(function(k){var en=e.ex[k];if(!en||!en.s||!en.s.length)return;
+if(k===o||k.indexOf(o+'~')===0||(rk&&k===rk)){var v=+en.o||999;if(best===null||v<best)best=v}});
+if(best===null)rest.push(o);else done.push({k:o,o:best})});
+if(!done.length)return null;
+done.sort(function(a,b){return a.o-b.o});
+return done.map(function(x){return x.k}).concat(rest)}
 </script>
 </body>
 </html>
