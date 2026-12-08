@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v18.0</title>
+<title>주간 운동 루틴 v18.1</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -661,11 +661,18 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 .xc-list button small{display:block;font-size:11.5px;color:var(--tx3);font-weight:600;margin-top:2px}
 .xc-list button.blu{border-color:rgba(90,178,245,.4);background:rgba(90,178,245,.08)}
 .xc-note{font-size:11.5px;color:var(--tx3);margin-top:12px;line-height:1.5}
+
+/* v18.1 종목 자동완성 */
+.exsugg{display:none;flex-direction:column;gap:6px;margin:-4px 0 12px}
+.exsugg.on{display:flex}
+.exsugg button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:#1C1C21;color:var(--tx);font-size:15px;font-weight:700;text-align:left}
+.exsugg button b{color:var(--ac);font-weight:800}
+.exsugg button small{flex-shrink:0;font-size:11px;font-weight:700;color:var(--tx3)}
 </style>
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.0</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.1</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -1358,7 +1365,8 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 <div class="sheet-ov" id="exsheet-ov" onclick="if(event.target===this)closeExPicker()"></div>
 <div class="sheet" id="exsheet" role="dialog" aria-modal="true" aria-label="다른 운동 기록">
 <div class="sh-head"><div><b>다른 운동 기록</b><div class="mutetxt" style="margin-top:2px">루틴에 없는 운동도 이름으로 기록됩니다</div></div><button type="button" class="sh-x" onclick="closeExPicker()" aria-label="닫기">&times;</button></div>
-<input type="text" class="exname" id="exname" placeholder="운동 이름 입력 (예: 덤벨 로우)" onkeydown="if(event.key==='Enter')pickCustom()">
+<input type="text" class="exname" id="exname" name="ex_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="종목 검색 또는 직접 입력 (예: 랫풀다운)" oninput="exSuggest()" onkeydown="if(event.key==='Enter')pickCustom()">
+<div class="exsugg" id="exsugg"></div>
 <button type="button" class="bigbtn" onclick="pickCustom()">이 이름으로 기록 시작</button>
 <div class="picklabel" id="histlabel" style="margin-top:16px;display:none">최근 기록 — 내가 추가했던 운동</div>
 <div class="pickchips" id="histchips" style="display:none"></div>
@@ -2516,7 +2524,7 @@ var seen={},list=[];
 if(typeof LOG!=='undefined'&&LOG&&LOG.days)Object.keys(LOG.days).sort().reverse().forEach(function(ds){
 var e=LOG.days[ds];if(!e||!e.ex)return;
 Object.keys(e.ex).forEach(function(k){
-if(seen[k]||routine[k])return;seen[k]=1;
+if(seen[k]||routine[k])return;seen[k]=1;var _nn=exNorm(e.ex[k].name||k.replace(/^c_/,'').replace(/_/g,' '));if(seen['n:'+_nn])return;seen['n:'+_nn]=1;
 var ent=e.ex[k];
 var nm=ent.name||((typeof DB!=='undefined'&&DB[k])?DB[k].n:((typeof EXMETA!=='undefined'&&EXMETA[k]&&EXMETA[k].name)||k.replace(/^c_/,'').replace(/_/g,' ')));
 list.push({k:k,nm:nm})})});
@@ -3233,7 +3241,8 @@ var t=exNorm(nm);if(!t)return null;var hit=null;
 var chk=function(k,name){if(hit||!name||!k||k.indexOf('c_')===0||k.indexOf('~')>0)return;
 var a=exNorm(name),b=exNorm(String(name).replace(/\(.*?\)/g,''));
 if(a===t||b===t)hit=k};
-if(typeof DB!=='undefined'&&DB)Object.keys(DB).forEach(function(k){chk(k,DB[k]&&DB[k].name)});
+if(typeof VARS!=='undefined')Object.keys(VARS).forEach(function(b){VARS[b].forEach(function(v){if(!hit&&exNorm(v.nm)===t)hit=b+'~'+v.id})});
+if(typeof DB!=='undefined'&&DB)Object.keys(DB).forEach(function(k){chk(k,DB[k]&&(DB[k].n||DB[k].name))});
 if(typeof EXMETA!=='undefined')Object.keys(EXMETA).forEach(function(k){chk(k,EXMETA[k]&&EXMETA[k].name)});
 return hit}
 (function(){
@@ -3627,6 +3636,39 @@ if(best===null)rest.push(o);else done.push({k:o,o:best})});
 if(!done.length)return null;
 done.sort(function(a,b){return a.o-b.o});
 return done.map(function(x){return x.k}).concat(rest)}
+
+/* ===== v18.1 종목 입력 자동완성 (ㅔ/ㅐ 오타·띄어쓰기 무시) ===== */
+function exFuzz(str){var o='';str=String(str||'').replace(/\s+/g,'').toLowerCase();
+for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);
+if(c>=0xAC00&&c<=0xD7A3){var x=c-0xAC00,cho=Math.floor(x/588),jung=Math.floor((x%588)/28),jong=x%28;
+if(jung===5)jung=1;else if(jung===7)jung=3;o+=String.fromCharCode(0xAC00+cho*588+jung*28+jong)}else o+=str[i]}return o}
+function exSugList(){
+var seen={},list=[];
+var add=function(k,nm,tag){if(!k||!nm)return;var n=exFuzz(nm);if(seen[n])return;seen[n]=1;list.push({k:k,nm:nm,tag:tag,n:n})};
+var routine={};document.querySelectorAll('#scr-workout .session.lunch .ex').forEach(function(x){var o=x.dataset.orig;if(o)routine[o]=1});
+if(typeof VARS!=='undefined')Object.keys(VARS).forEach(function(b){VARS[b].forEach(function(v){add(b+'~'+v.id,v.nm,routine[b]?'루틴':'')})});
+document.querySelectorAll('#scr-workout .session.lunch .ex').forEach(function(x){var o=x.dataset.orig;if(!o||(typeof VARS!=='undefined'&&VARS[o]))return;
+add(o,(x.dataset.oname||(x.querySelector('.ex-name')||{}).textContent||'').trim(),'루틴')});
+if(typeof DB!=='undefined')Object.keys(DB).forEach(function(k){if(VARS&&VARS[k])return;add(k,DB[k].n,'')});
+if(typeof LOG!=='undefined'&&LOG&&LOG.days)Object.keys(LOG.days).sort().reverse().forEach(function(ds){var e=LOG.days[ds];if(!e||!e.ex)return;
+Object.keys(e.ex).forEach(function(k){if(k.indexOf('c_')!==0)return;add(k,e.ex[k].name||k.slice(2).replace(/_/g,' '),'내 기록')})});
+return list}
+function exSuggest(){
+var box=document.getElementById('exsugg'),inp=document.getElementById('exname');if(!box||!inp)return;
+var q=exFuzz(inp.value);if(!q){box.classList.remove('on');box.innerHTML='';return}
+var q2=q;var lc=q.charCodeAt(q.length-1);
+if(lc>=0xAC00&&lc<=0xD7A3&&(lc-0xAC00)%28)q2=q.slice(0,-1)+String.fromCharCode(lc-((lc-0xAC00)%28));
+var res=exSugList().map(function(it){var p=it.n.indexOf(q),p2=(p<0&&q2!==q)?it.n.indexOf(q2):-1;
+var sc=p===0?0:(p>0?1:(p2===0?2:(p2>0?3:-1)));return {it:it,sc:sc}}).filter(function(x){return x.sc>=0})
+.sort(function(a,b){return a.sc-b.sc||(b.it.tag==='루틴')-(a.it.tag==='루틴')||a.it.nm.length-b.it.nm.length}).slice(0,6);
+if(!res.length){box.classList.remove('on');box.innerHTML='';return}
+var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+box.innerHTML='';res.forEach(function(r){var it=r.it,b=document.createElement('button');b.type='button';
+b.innerHTML='<span>'+esc(it.nm)+'</span>'+(it.tag?'<small>'+it.tag+'</small>':'');
+b.addEventListener('click',function(){if(it.k.indexOf('~')>0&&typeof varMeta==='function')varMeta(it.k);
+if(typeof EXMETA!=='undefined')EXMETA[it.k]=EXMETA[it.k]||{n:3,lo:8,name:it.nm};box.classList.remove('on');pickKnown(it.k)});box.appendChild(b)});
+box.classList.add('on')}
+(function(){if(typeof openExPicker!=='function')return;var oo=openExPicker;openExPicker=function(){var r=oo.apply(this,arguments);var b=document.getElementById('exsugg');if(b){b.classList.remove('on');b.innerHTML=''}return r}})();
 </script>
 </body>
 </html>
