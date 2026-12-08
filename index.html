@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v17.8</title>
+<title>주간 운동 루틴 v17.9</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -665,7 +665,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.8</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v17.9</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -3290,8 +3290,8 @@ if(window._fsh)fsWrite();if(typeof scheduleSync==='function')scheduleSync();refr
 var DEFORD={"day-mon": ["apull", "bench", "incdb", "fly", "cablelat", "ohext"], "day-tue": ["apull", "pullup", "csrow", "straightarm", "reardelt", "inccurl", "hammer"], "day-wed": ["apull", "squat", "legpress", "legext", "seatedcurl", "standcalf", "hangleg"], "day-thu": ["apull", "incmachine", "neutralpd", "machinerow", "dblat", "reardelt", "cablecurl", "pushdown"], "day-fri": ["apull", "rdl", "smithsplit", "seatedcurl", "hipthrust", "standcalf", "cablecrunch"], "day-sat": ["apull"], "day-sun": ["apull"]};
 (function(){try{if(typeof LOG==='undefined'||!LOG||LOG._ordMig||!LOG.plan)return;
 var t=tds(),id=dm[new Date().getDay()],pl=LOG.plan[id];
-if(pl&&pl.o&&pl.o.length&&(pl.o.join(',')!==(DEFORD[id]||[]).join(',')||(pl.x||[]).length)){var de=LOG.days[t]||(LOG.days[t]={ex:{}});if(!de.ord)de.ord={o:pl.o,x:pl.x||[]}}
 Object.keys(LOG.plan).forEach(function(k){delete LOG.plan[k].o;delete LOG.plan[k].x});LOG._ordMig=1}catch(err){}})();
+(function(){try{if(typeof LOG==='undefined'||!LOG||LOG._ordFix1)return;var d=LOG.days['2026-12-08'];if(d&&d.ord)delete d.ord;LOG._ordFix1=1}catch(err){}})();
 function dayEntry(ds,make){if(!LOG.days[ds]&&make)LOG.days[ds]={ex:{}};return LOG.days[ds]}
 
 /* --- 종목별 기록 버튼 주입 (점심 작업세트 종목) --- */
