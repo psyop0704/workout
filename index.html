@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>주간 운동 루틴 v18.3</title>
+<title>주간 운동 루틴 v18.4</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="운동루틴">
@@ -676,6 +676,13 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 .anat-lg{display:flex;gap:10px;font-size:12px;color:#555}
 .anat-lg span{display:inline-flex;align-items:center;gap:5px}
 .anat-lg i{width:11px;height:11px;border-radius:3px;border:1px solid #26211f}
+.anat-b button{white-space:nowrap}
+.anat-tb{display:flex;gap:6px;padding:8px 14px 2px}
+.anat-tb button{flex:1;font:inherit;font-size:14px;font-weight:700;min-height:42px;border:1px solid #dedede;border-radius:9px;background:#fff;color:#555}
+.anat-tb button.on{background:#b9493d;border-color:#b9493d;color:#fff}
+.anat-pr{display:flex;align-items:center;gap:12px;max-width:330px;margin:6px auto 10px;padding:0 14px;font-size:12px;font-weight:700;color:#555}
+.anat-pr div{position:relative;flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,#f0cfc8,#b3281b)}
+.anat-pr i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #262626;box-sizing:border-box}
 .anat-st{position:relative;max-width:430px;margin:0 auto;aspect-ratio:7/8;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .anat-st canvas{width:100%;height:100%;display:block}
 .anat-st svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -695,7 +702,7 @@ grid-template-areas:"cal lab" "cal host" "cal detail" "trend cdtrend" "data data
 </head>
 <body>
 
-<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.3</div></header>
+<header class="appbar"><div class="ab-title">운동 루틴</div><div class="ab-ver">v18.4</div></header>
 
 <section class="screen" id="scr-home">
 <div class="hero"><div class="hello" id="hello">안녕하세요 👋</div><div class="herodate" id="herodate"></div></div>
@@ -1870,8 +1877,8 @@ var e=DB[k];if(!e)return;
 document.getElementById('mt').textContent=e.n;
 document.getElementById('ms').textContent=e.s;
 if(window.renderExerciseMedia){renderExerciseMedia(k);}else{var mi=document.getElementById('mi');mi.replaceChildren();mi.style.display='none';var dg=document.querySelector('.mdiag');if(dg&&dg.tagName==='DETAILS')dg.open=true;}
-anatShow(document.getElementById('mv'),e);
-var g='';(e.pn||[]).forEach(function(n){g+='<span class="mtag p">'+n+'</span>'});
+anatShow(document.getElementById('mv'),e,k);
+var g='',ax=(window.ANAT_EX||{})[k],an_=function(q){return ANM[q]||q};if(ax&&!ax.old)e={__proto__:e,pn:ax.p.map(an_),xn:ax.x.map(an_)};(e.pn||[]).forEach(function(n){g+='<span class="mtag p">'+n+'</span>'});
 (e.xn||[]).forEach(function(n){g+='<span class="mtag s">'+n+'</span>'});
 document.getElementById('mg').innerHTML=g;
 var sw=document.getElementById('msetwrap');
@@ -3707,34 +3714,47 @@ if(e.ord&&e.ord.x){var i=e.ord.x.indexOf(o);if(i>-1){e.ord.x.splice(i,1);ch=true
 if(ch)renumberDay(day)}
 
 /* ===== v18.3 자극 부위 해부 도판 ===== */
-var ANM={chest_up:'가슴 상부',chest_mid:'가슴 중부',fdelt:'전면삼각근',sdelt:'측면삼각근',biceps:'이두근',forearm:'전완·상완근',abs:'복직근',quads:'대퇴사두',calves:'종아리',traps:'승모근',rdelt:'후면삼각근',lats:'광배근',midback:'중부등',erector:'척추기립근',glutes:'둔근',hams:'햄스트링',triceps:'삼두근'};
-function anatShow(box,e){
-var p=(e.p||[]).slice().sort(),x=(e.x||[]).slice().sort(),key=p.join('-')+(x.length?'__'+x.join('-'):'');
-var an=(window.ANAT_ANCH||{})[key];box._tok=(box._tok||0)+1;var tok=box._tok;clearInterval(box._t);
-if(!an){box.innerHTML=bodySVG(e.v,e.p,e.x);return}
-box.innerHTML='<div class="anat-h"><h3>자극 부위</h3><div class="anat-lg"><span><i style="background:#c9584b"></i>주동근</span>'+(x.length?'<span><i style="background:#ebc0b8"></i>보조근</span>':'')+'</div></div><div class="anat-st" role="img" aria-label="자극 부위 해부 그림"><canvas width="560" height="640"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="anat-ld">그림 불러오는 중…</div></div><div class="anat-b"><button type="button" data-f="0">앞</button><button type="button" data-f="6">옆</button><button type="button" data-f="12">뒤</button><button type="button" data-f="r">▶ 회전</button></div><div class="anat-c">그림을 좌우로 밀면 돌아갑니다<br>해부 모델: <a href="http://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D © DBCLS (CC BY-SA 2.1 JP)</a>, 편집·채색함</div>';
-var st=box.querySelector('.anat-st'),cv=box.querySelector('canvas'),cx=cv.getContext('2d'),sv=box.querySelector('svg'),bt=box.querySelectorAll('.anat-b button'),im=new Image(),f=e.v==='back'?12:0,ok=false,rest=null;
+var ANM={pec_mid:'대흉근 흉골부',pec_up:'대흉근 쇄골부',tri:'삼두근',tri_long:'삼두 장두',tri_lat:'삼두 외측·내측',bic:'이두근',bic_long:'이두 장두',bic_short:'이두 단두',brach:'상완근',brrad:'상완요골근',lat:'광배근',teres:'대원근',rhomb:'능형근',trapmid:'승모근 중부',traplow:'승모근 하부',rcuff:'회전근개',rectf:'대퇴직근',vasti:'광근',glmax:'대둔근',gastroc:'비복근',soleus:'가자미근',tva:'복횡근',iliop:'장요근',chest_up:'가슴 상부',chest_mid:'가슴 중부',fdelt:'전면삼각근',sdelt:'측면삼각근',biceps:'이두근',forearm:'전완·상완근',abs:'복직근',quads:'대퇴사두',calves:'종아리',traps:'승모근',rdelt:'후면삼각근',lats:'광배근',midback:'중부등',erector:'척추기립근',glutes:'둔근',hams:'햄스트링',triceps:'삼두근'};
+function anatShow(box,e,ek){
+var X=(window.ANAT_EX||{})[ek],AN=window.ANAT_ANCH||{};box._tok=(box._tok||0)+1;var tok=box._tok;clearInterval(box._t);box._t=null;
+if(!X){box.innerHTML='<div style="max-width:215px;margin:12px auto">'+bodySVG(e.v,e.p,e.x)+'</div>';return}
+var p=X.p,x=X.x,mode='s',f=0,ok=false,rest=null,drag=null,f0=0,dir=1,view=0,IM={};
+box.innerHTML='<div class="anat-h"><h3>자극 부위</h3><div class="anat-lg"><span><i style="background:#c9584b"></i>주동근</span>'+(x.length?'<span><i style="background:#ebc0b8"></i>보조근</span>':'')+'</div></div>'
++(X.m?'<div class="anat-tb"><button type="button" data-m="s">부위 보기</button><button type="button" data-m="m">수축 보기</button></div>':'')
++'<div class="anat-st" role="img" aria-label="자극 부위 해부 그림"><canvas width="560" height="640"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="anat-ld"></div></div><div class="anat-pr"><span>이완</span><div><i></i></div><span>수축</span></div><div class="anat-b"></div><div class="anat-c"><span class="anat-tip"></span><br>해부 모델: <a href="http://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D © DBCLS (CC BY-SA 2.1 JP)</a>, 편집·채색함</div>';
+var q=function(c){return box.querySelector(c)},st=q('.anat-st'),cx=q('canvas').getContext('2d'),sv=q('svg'),ld=q('.anat-ld'),pr=q('.anat-pr'),bar=q('.anat-pr i'),bb=q('.anat-b'),im=null;
+function idx(){return mode==='s'?f:view*12+f}
 function labels(){st.querySelectorAll('.anat-lb').forEach(function(n){n.remove()});
-var a=an[f]||{},L=[],R=[],h='';p.concat(x).forEach(function(k){if(a[k])(a[k][0]<.5?L:R).push([k,a[k][0]*100,a[k][1]*100,Math.max(5,Math.min(95,a[k][1]*100))])});
-[L,R].forEach(function(S,ri){S.sort(function(u,v){return u[3]-v[3]});for(var i=1;i<S.length;i++)if(S[i][3]-S[i-1][3]<8)S[i][3]=S[i-1][3]+8;
+var a=(AN[X[mode]]||[])[idx()]||{},L=[],R=[],h='';p.concat(x).forEach(function(k){if(a[k])(a[k][0]<.5?L:R).push([k,a[k][0]*100,a[k][1]*100,Math.max(5,Math.min(95,a[k][1]*100))])});
+[L,R].forEach(function(S,ri){S.sort(function(u,v){return u[3]-v[3]});var gp=Math.max(8,3200/(st.clientHeight||440));for(var i=1;i<S.length;i++)if(S[i][3]-S[i-1][3]<gp)S[i][3]=S[i-1][3]+gp;
 var ov=S.length?S[S.length-1][3]-95:0;if(ov>0)S.forEach(function(q){q[3]-=ov});
 S.forEach(function(q){var d=document.createElement('div');d.className='anat-lb'+(p.indexOf(q[0])>-1?' p':'');d.textContent=ANM[q[0]]||q[0];d.style.top=q[3]+'%';d.style[ri?'right':'left']='6px';st.appendChild(d);
 var w=(d.offsetWidth+6)/st.clientWidth*100,ex=ri?100-w:w;
 h+='<path d="M'+ex+' '+q[3]+' L'+q[1]+' '+q[2]+'" stroke="#26211f" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/><path d="M'+q[1]+' '+q[2]+' h.01" stroke="#26211f" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'})});sv.innerHTML=h}
-function draw(){if(ok)cx.drawImage(im,(f%6)*560,Math.floor(f/6)*640,560,640,0,0,560,640);bt.forEach(function(b){b.classList.toggle('on',b.dataset.f===String(f)&&!box._t)})}
+function draw(){var n=idx();if(ok)cx.drawImage(im,(n%6)*560,Math.floor(n/6)*640,560,640,0,0,560,640);
+if(mode==='m')bar.style.left=(f/11*100)+'%';
+bb.querySelectorAll('button').forEach(function(b){var d=b.dataset.f;if(d==='r')b.textContent=box._t?'⏸ 멈춤':(mode==='s'?'▶ 회전':'▶ 재생');else b.classList.toggle('on',mode==='s'?(d===String(f)&&!box._t):d===String(view))})}
 function moving(){st.classList.add('mv');clearTimeout(rest);rest=setTimeout(function(){if(box._t||tok!==box._tok)return;labels();st.classList.remove('mv')},220)}
-function go(n){f=((n%24)+24)%24;moving();draw()}
-function stop(){clearInterval(box._t);box._t=null;bt[3].textContent='▶ 회전';moving();draw()}
-function spin(){clearInterval(box._t);box._t=setInterval(function(){if(tok!==box._tok||!box.offsetParent){clearInterval(box._t);box._t=null;return}go(f+1)},110);bt[3].textContent='⏸ 멈춤';draw()}
-bt.forEach(function(b){b.addEventListener('click',function(){if(!ok)return;if(b.dataset.f==='r'){box._t?stop():spin();return}
-stop();var to=+b.dataset.f,df=((to-f+36)%24)-12;if(!df)return;var sg=df>0?1:-1;var iv=setInterval(function(){if(tok!==box._tok||f===to||drag!==null){clearInterval(iv);return}go(f+sg)},35)})});
-var drag=null,f0=0;
+function go(n){f=mode==='s'?((n%24)+24)%24:Math.max(0,Math.min(11,n));moving();draw()}
+function stop(){clearInterval(box._t);box._t=null;moving();draw()}
+function play(){clearInterval(box._t);var hold=0;box._t=setInterval(function(){if(tok!==box._tok||!box.offsetParent){clearInterval(box._t);box._t=null;return}
+if(mode==='s'){go(f+1);return}if(hold>0){hold--;return}if(f+dir>11||f+dir<0){dir=-dir;hold=4;return}go(f+dir)},mode==='s'?110:95);moving();draw()}
+function set(m){clearInterval(box._t);box._t=null;mode=m;ok=false;drag=null;dir=1;view=0;f=m==='s'?(e.v==='back'?12:0):0;
+box.querySelectorAll('.anat-tb button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});pr.style.display=m==='m'?'flex':'none';
+q('.anat-tip').textContent=m==='s'?'그림을 좌우로 밀면 돌아갑니다':'좌우로 밀면 천천히 볼 수 있습니다 · 진할수록 강하게 수축';
+bb.innerHTML=m==='s'?'<button type="button" data-f="0">앞</button><button type="button" data-f="6">옆</button><button type="button" data-f="12">뒤</button><button type="button" data-f="r"></button>':'<button type="button" data-f="0">각도 1</button><button type="button" data-f="1">각도 2</button><button type="button" data-f="r"></button>';
+bb.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){if(!ok)return;var d=b.dataset.f;if(d==='r'){box._t?stop():play();return}
+if(mode==='m'){view=+d;moving();draw();return}
+stop();var to=+d,df=((to-f+36)%24)-12;if(!df)return;var sg=df>0?1:-1,iv=setInterval(function(){if(tok!==box._tok||mode!=='s'||f===to||drag!==null){clearInterval(iv);return}go(f+sg)},35)})});
+st.classList.add('mv');sv.innerHTML='';st.querySelectorAll('.anat-lb').forEach(function(n){n.remove()});draw();
+var key=X[m];im=IM[m]||new Image();var me=im;var done=function(){if(tok!==box._tok||im!==me)return;ok=true;ld.style.display='none';draw();if(m==='m')play();else moving()};
+if(IM[m]){done();return}ld.textContent='그림 불러오는 중…';ld.style.display='flex';cx.clearRect(0,0,560,640);
+im.onload=function(){IM[m]=me;done()};im.onerror=function(){if(tok!==box._tok||im!==me)return;ld.textContent='그림을 불러오지 못했습니다. 인터넷 연결을 확인하세요.'};im.src='assets/anatomy/'+key+'.webp'}
+box.querySelectorAll('.anat-tb button').forEach(function(b){b.addEventListener('click',function(){if(mode!==b.dataset.m)set(b.dataset.m)})});
 st.addEventListener('pointerdown',function(ev){if(!ok)return;if(box._t)stop();drag=ev.clientX;f0=f;try{st.setPointerCapture(ev.pointerId)}catch(z){}});
-st.addEventListener('pointermove',function(ev){if(drag===null)return;var n=f0+Math.round((ev.clientX-drag)/13);n=((n%24)+24)%24;if(n!==f)go(n)});
+st.addEventListener('pointermove',function(ev){if(drag===null)return;var n=f0+Math.round((ev.clientX-drag)/(mode==='s'?13:18));n=mode==='s'?((n%24)+24)%24:Math.max(0,Math.min(11,n));if(n!==f)go(n)});
 ['pointerup','pointercancel'].forEach(function(t){st.addEventListener(t,function(){drag=null})});
-im.onload=function(){if(tok!==box._tok)return;ok=true;st.querySelector('.anat-ld').remove();draw();labels()};
-im.onerror=function(){if(tok!==box._tok)return;box.innerHTML='<div style="max-width:215px;margin:12px auto">'+bodySVG(e.v,e.p,e.x)+'</div>'};
-im.src='assets/anatomy/'+key+'.webp'}
+set('s')}
 </script>
 </body>
 </html>
