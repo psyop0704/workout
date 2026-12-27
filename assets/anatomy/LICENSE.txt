@@ -1,0 +1,5 @@
+Images in this folder are original renderings derived from:
+BodyParts3D, (c) The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan
+http://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+Changes: selected parts, coloured and rendered as rotating ink-style plates.
+These derived images are licensed under the same terms (CC BY-SA 2.1 JP).

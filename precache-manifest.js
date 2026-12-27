@@ -2,6 +2,7 @@ self.WORKOUT_PRECACHE = [
   "./index.html",
   "./exercise-media.css",
   "./exercise-media.js",
+  "./assets/anatomy/anchors.js",
   "./exercise-media-data.js",
   "./manifest.json",
   "./icon-192.png",

@@ -1,5 +1,5 @@
 importScripts('./precache-manifest.js');
-var CACHE_NAME = 'workout-v18_2-20261208';
+var CACHE_NAME = 'workout-v18_3-20261228';
 self.addEventListener('install', function(event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function(cache) {
     return cache.addAll(self.WORKOUT_PRECACHE);
@@ -20,6 +20,6 @@ self.addEventListener('fetch', function(event) {
       return response;
     }).catch(function() {return caches.match('./index.html');}));
   } else {
-    event.respondWith(caches.match(event.request).then(function(cached) {return cached || fetch(event.request);}));
+    event.respondWith(caches.match(event.request).then(function(cached) {return cached || fetch(event.request).then(function(r){if(r.ok&&event.request.url.indexOf('/assets/anatomy/')>-1){var c=r.clone();event.waitUntil(caches.open('anatomy-v1').then(function(k){return k.put(event.request,c);}));}return r;});}));
   }
 });
